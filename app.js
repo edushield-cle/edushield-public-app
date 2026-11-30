@@ -256,7 +256,7 @@
 
   function init() {
     load();
-    document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => tab(b.dataset.t)));
+    document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => (b.dataset.href ? (location.href = b.dataset.href) : tab(b.dataset.t))));
     $("agree").onchange = () => ($("startBtn").disabled = !$("agree").checked);
     const dots = document.querySelectorAll(".dots i");
     document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => { const n = +b.dataset.go; ["c1", "c2", "c3"].forEach((k, i) => $(k).classList.toggle("hide", i + 1 !== n)); dots.forEach((d, i) => d.classList.toggle("on", i + 1 === n)); }));
@@ -342,16 +342,28 @@
   }
   init();
   globalThis.__EduShieldApp = { check, packet, sha };
-  // ---- v1.8: Thực chiến giả lập: hiện Chỉ số miễn dịch số; nếu tới giờ diễn tập thì báo "tin nhắn mới" ----
+  // ---- Thực chiến giả lập (nổi bật trên màn hình chính): Chỉ số miễn dịch số, nhóm nên luyện, lịch diễn tập; tới giờ thì báo "tin nhắn mới" ----
   (async function drillCard() {
     const DR = globalThis.EduShieldDrill; if (!DR) return;
-    const st = await DR.load(), d = DR.dii(st), el = document.getElementById("drillState"), card = document.getElementById("drillCard");
-    if (!el || !card) return;
-    el.textContent = `Chỉ số miễn dịch số ${d.value}/100 · ${d.level}`;
+    const card = document.getElementById("drillCard"); if (!card) return;
+    const st = await DR.load(), d = DR.dii(st), n = Object.keys(DR.GROUPS).length;
+    const ring = $("dRing");
+    ring.style.setProperty("--p", d.value);
+    ring.setAttribute("aria-label", `Chỉ số miễn dịch số ${d.value} trên 100, ${d.level}`);
+    $("dVal").textContent = d.value;
+    $("drillState").textContent = `Chỉ số miễn dịch số · ${d.level} · đã luyện ${d.tried}/${n} nhóm`;
+    const tried = Object.entries(d.by).filter(([, b]) => b.n);
+    if (tried.length) {
+      const [gk, b] = tried.reduce((x, y) => (y[1].m < x[1].m ? y : x));
+      $("dWeak").textContent = `Nên luyện thêm: ${DR.GROUPS[gk]} (${b.m}/100)` + (n - tried.length ? ` · còn ${n - tried.length} nhóm chưa thử` : "");
+    }
+    $("dSch").textContent = st.enabled && st.consent
+      ? `Diễn tập bất ngờ: đang bật, ${st.freq === "thuong" ? "2–3 lần/tuần" : "khoảng 1 lần/tuần"}, trong khung ${st.from}h–${st.to}h`
+      : "Diễn tập bất ngờ: đang tắt. Bật trong “Xem chỉ số, đặt lịch”.";
     if (st.enabled && st.consent && st.next && Date.now() >= st.next) {
-      const sc = DR.pick(st); st.pending = sc.id; await DR.save(st);
-      card.classList.add("due"); card.href = "drill.html?id=" + sc.id;
-      el.innerHTML = `📩 <b>Tin nhắn mới từ ${sc.from.replace(/[<>&]/g, "")}</b>`;
+      const sc = (st.pending && DR.byId(st.pending)) || DR.pick(st); st.pending = sc.id; await DR.save(st);
+      card.classList.add("due"); $("dDue").classList.remove("hide"); $("dDueGo").href = "drill.html?id=" + sc.id;
+      const dot = $("dNavDot"); if (dot) dot.classList.remove("hide");
       try {
         if (Notification.permission === "granted" && navigator.serviceWorker) {
           const reg = await navigator.serviceWorker.ready;
