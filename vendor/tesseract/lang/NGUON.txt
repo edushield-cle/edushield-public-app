@@ -1,0 +1,2 @@
+vie.traineddata: mô hình LSTM tiếng Việt của dự án Tesseract OCR (kho tessdata_fast, giấy phép Apache 2.0).
+Dùng nguyên bản, nhóm không huấn luyện lại.
