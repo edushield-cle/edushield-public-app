@@ -1,6 +1,8 @@
-const V = "edushield-m16";
+const V = "edushield-m17";
 const FILES = ["./", "index.html", "app.js", "config.js", "model.js", "blocklist.js", "detector.js", "sha256.js", "chinh-sach.html", "cai-dat.html", "cai-dat.js", "deco.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "drill.html", "drill.js", "drill.css", "drill-page.js", "ocr.js"];
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
+// cache: "reload": khi cài phiên bản mới, luôn tải tệp MỚI từ máy chủ, không lấy bản cũ trong bộ nhớ đệm HTTP của trình duyệt
+// (GitHub Pages cho trình duyệt giữ tệp 10 phút; trước đây bản mới có thể giữ mãi config.js cũ)
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return; // không đụng tới yêu cầu gửi thống kê
