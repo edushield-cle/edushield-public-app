@@ -8,6 +8,9 @@
   // v1.7: đặc trưng khung ngữ cảnh (tuyên truyền, kể lại, trích dẫn...) - cùng biểu thức với bản Python
   const FRAME = (M.frame || []).map(([name, pat]) => [name, new RegExp(pat)]);
   const RX_QUOTE = M.quote ? new RegExp(M.quote, "g") : null;
+  // v2.1: dấu hiệu tìm trên văn bản gốc (mặt cười...) và các nhóm khung dùng cho luật quyết định
+  const RAW_FRAME = (M.rawframe || []).map(([name, pat]) => [name, new RegExp(pat)]);
+  const SOFT = M.soft || [], DIS_YES = M.disguise_yes || [], DIS_NO = M.disguise_no || [];
   const HARM = ["bat_nat", "lua_dao"];
   const VI = { binh_thuong: "Bình thường", bat_nat: "Dấu hiệu bắt nạt", lua_dao: "Dấu hiệu lừa đảo", tuyen_truyen: "Thông tin tuyên truyền, cảnh báo" };
   const ADVICE = {
@@ -35,12 +38,20 @@
     return t.trim().split(/\s+/).filter(Boolean).join(" ");
   }
 
+  // Các "từ ảo" khung ngữ cảnh (giống frame_feats() trong src/layer2.py)
+  function frames(n, text) {
+    const s = new Set();
+    for (const [name, re] of FRAME) if (re.test(n)) s.add(name);
+    if (RX_QUOTE && text && (text.match(RX_QUOTE) || []).length >= 2) s.add("__trich");
+    if (text) for (const [name, re] of RAW_FRAME) if (re.test(text)) s.add(name);
+    return s;
+  }
+
   function feats(n, text) {
     const toks = n ? n.split(" ") : [];
     const s = new Set(toks);
     for (let i = 0; i + 1 < toks.length; i++) s.add(toks[i] + " " + toks[i + 1]);
-    for (const [name, re] of FRAME) if (re.test(n)) s.add(name);
-    if (RX_QUOTE && text && (text.match(RX_QUOTE) || []).length >= 2) s.add("__trich");
+    for (const f of frames(n, text)) s.add(f);
     return s;
   }
 
@@ -188,6 +199,15 @@
         label = hl; p = probs[M.classes.indexOf(hl)]; override = true;
       }
     }
+    const R = M.rule;
+    const fr = frames(n, text);
+    const has = (list) => list.some((x) => fr.has(x));
+    // Luật v2.1 "giả dạng": hình thức tuyên truyền nhưng nói thẳng vào người đọc / tự xưng cơ quan,
+    // không có lời cảnh báo, phủ định, kể lại, trích dẫn -> vẫn xét như tin nguy cơ
+    if (!override && label === "tuyen_truyen" && R.p_disguise != null && has(DIS_YES) && !has(DIS_NO)) {
+      const hl = HARM.reduce((a, c) => (probs[M.classes.indexOf(c)] > probs[M.classes.indexOf(a)] ? c : a));
+      if (probs[M.classes.indexOf(hl)] >= R.p_disguise) { label = hl; p = probs[M.classes.indexOf(hl)]; }
+    }
     if (HARM.includes(label)) {
       sev = 1;
       for (const s of SIGNALS) {
@@ -195,9 +215,11 @@
       }
     }
     // Nhóm chính: ưu tiên dấu hiệu rõ ràng, sau đó tới mô hình phân nhóm chi tiết
-    const R = M.rule;
     const dl = SENS[(opt && opt.sens) || "can_bang"] || 0;
-    const warn = HARM.includes(label) && (override || p >= R.p_warn + dl || (p >= R.p_warn_with_signal + dl && sev >= R.sev_signal));
+    let warn = HARM.includes(label) && (override || p >= R.p_warn + dl || (p >= R.p_warn_with_signal + dl && sev >= R.sev_signal));
+    // Luật v2.1 "ngữ cảnh mềm": nói rõ là đùa, thân thiết, tự trách, chơi game, trích dẫn... mà không có dấu hiệu mức 4
+    // thì phải rất chắc chắn mới cảnh báo (giảm báo nhầm)
+    if (warn && !override && R.p_soft != null && sev < 4 && has(SOFT) && p < R.p_soft + dl) warn = false;
     const level = !warn ? "an_toan" : sev >= 4 ? "khan_cap" : (p >= 0.85 || sev >= 3) ? "canh_bao" : "luu_y";
     const out = {
       label, label_vi: VI[label], p: Math.round(p * 1000) / 1000,
