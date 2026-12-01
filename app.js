@@ -173,6 +173,7 @@
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
     $("ntHint").textContent = !notifySupported() ? (ios ? "iPhone/iPad: cần “Thêm vào Màn hình chính” rồi mở app từ biểu tượng (iOS 16.4 trở lên) mới bật được thông báo." : "Trình duyệt này chưa hỗ trợ thông báo.")
       : Notification.permission === "denied" ? "Bạn đã chặn thông báo. Vào cài đặt trang web của trình duyệt để cho phép lại." : "";
+    renderShareAl();
   }
   async function toggleNotify() {
     if (S.notify && notifySupported() && Notification.permission === "granted") { S.notify = false; save(); return renderAlerts(); }
@@ -240,6 +241,41 @@
     } catch (e) { return { ok: false, error: "Không kết nối được máy chủ của trường (máy chủ đang tắt, cổng chưa để Public, hoặc mất mạng). Máy sẽ tự thử lại khi mở app." }; }
   }
 
+  // ---- v2.2: nút gửi thống kê ngay trong mục Cảnh báo (dùng chung send() và đồng ý tự nguyện với mục Cài đặt) ----
+  let repaintShare = () => {};
+  function renderShareAl() {
+    if (!$("alShareCard")) return;
+    const d = today(), sent = S.sentDays.includes(d), hasData = !!(S.daily[d] && S.daily[d].active);
+    const pill = $("alShPill"), btn = $("alSend"), hint = $("alShHint");
+    $("alConsentRow").classList.toggle("hide", !COLLECT || S.share.parental || sent);
+    $("alPrev").classList.toggle("hide", !COLLECT || !hasData || sent);
+    if (!COLLECT) {
+      pill.textContent = "Bản công khai"; pill.className = "pill off";
+      btn.disabled = true; btn.textContent = "🔒 Bản này không gửi dữ liệu";
+      hint.textContent = "Bản công khai không gửi bất cứ dữ liệu nào đi đâu. Muốn đóng góp thống kê, hãy dùng link ứng dụng do nhà trường cung cấp.";
+      return;
+    }
+    pill.textContent = sent ? "Đã gửi hôm nay" : (S.share.enabled ? "Chưa gửi hôm nay" : "Đang tắt");
+    pill.className = "pill " + (sent ? "on" : "off");
+    btn.disabled = sent;
+    btn.textContent = sent ? "✅ Hôm nay đã gửi" : "🚀 Gửi thống kê về trường";
+    hint.textContent = sent ? "Mỗi ngày chỉ gửi một gói. Ngày mai bạn có thể gửi tiếp."
+      : (hasData ? "" : "Hôm nay bạn chưa kiểm tra tin nào nên chưa có gì để gửi. Hãy dùng EduShield trước rồi quay lại.");
+  }
+  async function sendFromAlerts() {
+    const msg = (t, err) => { const m = $("alShMsg"); m.classList.toggle("hide", !t); m.textContent = t || ""; m.classList.toggle("err", !!err); };
+    if (!COLLECT) return;
+    if (!S.share.parental) {
+      if (!$("alParental").checked) return msg("Hãy tích ô xác nhận tự nguyện tham gia trước khi gửi.", true);
+      S.share = { enabled: true, parental: true, mode: "an_danh" }; save();
+    } else if (!S.share.enabled) { S.share.enabled = true; save(); }
+    $("alSend").disabled = true; $("alSend").textContent = "Đang gửi…";
+    const r = await send(today());
+    const soft = r.error && /chưa dùng|đã gửi một gói/.test(r.error);
+    msg(r.ok ? "Đã gửi gói ẩn danh về trường ✓ Cảm ơn bạn!" : (soft ? r.error : "Chưa gửi được: " + r.error), !r.ok && !soft);
+    renderShareAl(); repaintShare(); info();
+  }
+
   function dataSummary() {
     const dl = {}; for (const [d, v] of Object.entries(S.daily)) { dl[d] = {}; for (const [c, x] of Object.entries(v.ev || {})) if (x) dl[d][c] = 1; }
     return JSON.stringify({ dongY: S.consented, canhBaoGanDay: S.alerts, thongBao: S.notify, doNhay: S.sens, theoNgay: dl, daGuiCacNgay: S.sentDays, dongGopThongKe: S.share.enabled }, null, 1);
@@ -290,15 +326,24 @@
       if (mode === "tat") { S.share.enabled = false; save(); paint(); return msg("Đã tắt. Không còn gì được gửi về trường.", false); }
       if (!S.share.parental && !$("parental").checked) return msg("Hãy tích ô xác nhận tự nguyện tham gia.", true);
       S.share = { enabled: true, parental: true, mode: "an_danh" }; save(); paint();
-      const r = await send(today()); const noData = r.error && /chưa dùng|đã gửi một gói/.test(r.error); msg(explain(r), !r.ok && !noData); info();
+      const r = await send(today()); const noData = r.error && /chưa dùng|đã gửi một gói/.test(r.error); msg(explain(r), !r.ok && !noData); info(); renderShareAl();
     };
-    $("shSend").onclick = async () => { const r = await send(today()); const noData = r.error && /chưa dùng|đã gửi một gói/.test(r.error); msg(explain(r).replace("Đã lưu và ", "").replace("Đã lưu ✓ ", "").replace("Đã lưu. ", ""), !r.ok && !noData); info(); };
+    $("shSend").onclick = async () => { const r = await send(today()); const noData = r.error && /chưa dùng|đã gửi một gói/.test(r.error); msg(explain(r).replace("Đã lưu và ", "").replace("Đã lưu ✓ ", "").replace("Đã lưu. ", ""), !r.ok && !noData); info(); renderShareAl(); };
     $("shPrev").onclick = () => {
       const d = today(), t = trueBits(S.daily[d]), p = packet(d, S.daily[d]);
       $("shOut").classList.toggle("hide");
       $("shOut").textContent = "Gói ẩn danh SẼ gửi (đã trộn nhiễu):\n" + JSON.stringify(p, null, 1) + "\n\nNhà trường không nhận: nội dung, link, giờ, mã máy.";
     };
     paint();
+    // Thẻ gửi thống kê trong mục Cảnh báo: khi gửi ở đó thì mục Cài đặt cập nhật theo, và ngược lại
+    repaintShare = () => { mode = S.share.enabled ? "an_danh" : "tat"; paint(); };
+    $("alSend").onclick = sendFromAlerts;
+    $("alPrev").onclick = () => {
+      const d = today(), p = packet(d, S.daily[d]);
+      $("alShOut").classList.toggle("hide");
+      $("alShOut").textContent = "Gói ẩn danh SẼ gửi (đã trộn nhiễu):\n" + JSON.stringify(p, null, 1) + "\n\nNhà trường không nhận: nội dung, link, giờ, mã máy.";
+    };
+    renderShareAl();
     // Người hỗ trợ khẩn cấp
     $("ctAddBtn").onclick = () => $("ctForm").classList.remove("hide");
     $("ctCancel").onclick = () => $("ctForm").classList.add("hide");

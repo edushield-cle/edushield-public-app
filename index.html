@@ -162,6 +162,16 @@ nav .cnt{background:#d1242f;color:#fff;border-radius:99px;font-size:.7em;padding
     <p class="small">Chỉ lưu <b class="rd">mức độ, loại nguy cơ và ngày</b>. Không lưu nội dung tin nhắn hay link. Tối đa 30 mục.</p>
     <div id="alList"></div>
   </div>
+  <div class="card" id="alShareCard">
+    <div class="rowx"><b>🏫 Gửi thống kê về trường</b><span class="pill off" id="alShPill">Đang tắt</span></div>
+    <p class="small">Gửi <b>một gói ẩn danh mỗi ngày</b>: các ô có/không (hôm nay có gặp loại nguy cơ nào), đã được trộn nhiễu ngẫu nhiên. <b class="rd">Không gửi</b> nội dung tin nhắn, link, tên hay mã máy. Nhà trường chỉ xem số liệu tổng của cả trường.</p>
+    <label class="small hide" id="alConsentRow"><input type="checkbox" id="alParental"> Mình từ 16 tuổi trở lên hoặc đã được cha mẹ đồng ý, và tự nguyện tham gia.</label>
+    <button class="full" id="alSend">🚀 Gửi thống kê về trường</button>
+    <button class="sec hide" id="alPrev">👁️ Xem gói sẽ gửi</button>
+    <p class="small" id="alShHint"></p>
+    <p id="alShMsg" class="msg hide"></p>
+    <pre id="alShOut" class="hide"></pre>
+  </div>
   <div class="card">
     <div class="rowx"><b>📲 Thông báo trên màn hình</b><span class="pill off" id="ntPill">Đang tắt</span></div>
     <p class="small">Khi phát hiện nguy cơ, máy hiện thông báo (pop-up) ở thanh thông báo / màn hình nền. Thông báo <b class="rd">không kèm</b> nội dung tin nhắn.</p>
