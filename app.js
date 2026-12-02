@@ -213,13 +213,6 @@
     };
   }
 
-  const SAMPLES = [
-    "Cô chủ nhiệm đây, em chuyển gấp 500k tiền học phí vào stk 190355667788 nhé, không là bị khoá tài khoản",
-    "Đồ ngu, cả lớp ghét mày, biến đi cho khuất mắt",
-    "Mai ra sân trường nhé, mình cùng ôn bài môn Toán",
-    "Công an khuyến cáo: đối tượng giả danh công an gọi điện doạ học sinh liên quan vụ án, yêu cầu giữ bí mật và chuyển tiền. Tuyệt đối không làm theo, hãy báo bố mẹ ngay.",
-  ];
-
   // ---- Randomized Response ----
   const rand01 = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
   function trueBits(d) { const b = {}; for (const c of M.categories) b[c] = d && d.ev && d.ev[c] ? 1 : 0; return b; }
@@ -296,7 +289,6 @@
     $("agree").onchange = () => ($("startBtn").disabled = !$("agree").checked);
     const dots = document.querySelectorAll(".dots i");
     document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => { const n = +b.dataset.go; ["c1", "c2", "c3"].forEach((k, i) => $(k).classList.toggle("hide", i + 1 !== n)); dots.forEach((d, i) => d.classList.toggle("on", i + 1 === n)); }));
-    document.querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => { $("txt").value = SAMPLES[+b.dataset.s]; check($("txt").value); }));
     $("sens").value = S.sens; $("large").checked = S.large; document.body.classList.toggle("large", !!S.large);
     $("sens").onchange = () => { S.sens = $("sens").value; save(); };
     $("large").onchange = () => { S.large = $("large").checked; document.body.classList.toggle("large", S.large); save(); };

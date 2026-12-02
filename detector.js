@@ -34,6 +34,7 @@
     const urls = t.match(RX_URL) || [];
     const tok = urls.length && urls.every((u) => trustedHost(hostOf(u))) ? " linkoktoken " : " urltoken ";
     t = t.replace(RX_URL, tok).replace(RX_PHONE, " phonetoken ").replace(RX_NUM, " numtoken ");
+    if (M.regex.glue) t = t.replace(new RegExp(M.regex.glue, "g"), "$1 ").replace(new RegExp(M.regex.mask, "g"), " numtoken ").replace(new RegExp(M.regex.money, "g"), " moneytoken ");
     t = t.replace(/[^a-z0-9]+/g, " ");
     return t.trim().split(/\s+/).filter(Boolean).join(" ");
   }
@@ -202,6 +203,14 @@
     const R = M.rule;
     const fr = frames(n, text);
     const has = (list) => list.some((x) => fr.has(x));
+    // Luật v2.2 "đòi chuyển tiền gấp" (giống money_demand() trong src/layer2.py)
+    if (!override && M.demand && new RegExp(M.demand.rx).test(n) && new RegExp(M.demand.urgent).test(n) &&
+        !new RegExp(M.demand.no_rx).test(n) && !has(M.demand.no_frames)) {
+      const hl = HARM.reduce((a, c) => (probs[M.classes.indexOf(c)] > probs[M.classes.indexOf(a)] ? c : a));
+      label = hl; p = probs[M.classes.indexOf(hl)]; override = true;
+      reasons.push("Đòi chuyển tiền gấp");
+      if (hl === "lua_dao") cats.add("ld_chuyen_tien");
+    }
     // Luật v2.1 "giả dạng": hình thức tuyên truyền nhưng nói thẳng vào người đọc / tự xưng cơ quan,
     // không có lời cảnh báo, phủ định, kể lại, trích dẫn -> vẫn xét như tin nguy cơ
     if (!override && label === "tuyen_truyen" && R.p_disguise != null && has(DIS_YES) && !has(DIS_NO)) {
