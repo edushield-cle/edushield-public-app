@@ -107,15 +107,14 @@ nav .cnt{background:#d1242f;color:#fff;border-radius:99px;font-size:.7em;padding
   </div>
   <div class="card" id="ocrCard">
     <b>📷 Kiểm tra ảnh chụp màn hình</b>
-    <p class="small">Chụp màn hình đoạn chat (Zalo, Messenger…) rồi chọn ảnh. Chữ trong ảnh được đọc <b>ngay trên máy</b>, ảnh không gửi đi đâu.</p>
+    <p class="small">Ảnh được đọc ngay trên máy, không gửi đi đâu.</p>
     <input type="file" id="ocrIn" accept="image/*">
     <div id="ocrState" class="small"></div>
   </div>
   <div id="result"></div>
   <div class="card" id="outCard">
     <b>✍️ Tin mình sắp gửi</b>
-    <p class="small">Dán hoặc gõ tin bạn định gửi. EduShield nhắc nếu tin có thể làm người khác tổn thương, giống lừa đảo hoặc là mã OTP. Tin không được lưu hay gửi đi đâu.</p>
-    <textarea id="outTxt" placeholder="Tin mình định gửi..."></textarea>
+    <textarea id="outTxt" placeholder="Dán tin bạn định gửi, EduShield nhắc nếu tin dễ gây tổn thương hoặc lộ mã OTP"></textarea>
     <button id="outBtn">✋ Kiểm tra trước khi gửi</button>
     <div id="outRes"></div>
   </div>
@@ -124,26 +123,16 @@ nav .cnt{background:#d1242f;color:#fff;border-radius:99px;font-size:.7em;padding
 <section id="tab-stats" class="hide">
   <div class="card">
     <b>⚙️ Cài đặt của bạn</b>
-    <label class="small">Mức nhạy khi cảnh báo</label>
-    <select id="sens"><option value="it">Ít phiền (chỉ báo khi khá chắc)</option><option value="can_bang">Cân bằng</option><option value="nhay">Nhạy (báo sớm hơn, có thể báo nhầm nhiều hơn)</option></select>
+    <label class="small" style="display:block;margin-top:8px">Mức nhạy khi cảnh báo</label>
+    <select id="sens"><option value="it">Ít phiền</option><option value="can_bang">Cân bằng</option><option value="nhay">Nhạy</option></select>
     <label><input type="checkbox" id="large"> Chữ lớn</label>
   </div>
-  <div class="card" id="shareCard">
-    <div class="rowx"><b>🏫 Thống kê ẩn danh cho trường</b><span class="pill off" id="shPill">Đang tắt</span></div>
-    <div class="seg" id="modeSeg"><button data-m="tat">Tắt</button><button data-m="an_danh">Ẩn danh</button></div>
-    <p class="small" id="modeHint"></p>
-    <label class="small hide" id="consentRow"><input type="checkbox" id="parental"> Mình từ 16 tuổi trở lên hoặc đã được cha mẹ đồng ý, và tự nguyện tham gia.</label>
-    <button id="shSave">Lưu lựa chọn</button><button class="sec hide" id="shSend">🚀 Gửi thống kê ngay</button><button class="sec hide" id="shPrev">👁️ Xem gói</button>
-    <p id="shMsg" class="msg hide"></p>
-    <pre id="shOut" class="hide"></pre>
-  </div>
-  <div class="card hide" id="noCollect"><b>🔒 Bản công khai không thu thập</b><p class="small">Bản này không gửi bất cứ dữ liệu nào đi đâu. Mọi thứ chạy trong máy bạn.</p></div>
   <div class="card" id="installCard">
     <b>📲 Cài app và chia sẻ</b>
-    <p class="small" id="installHint">Cài EduShield lên màn hình chính để mở nhanh như một ứng dụng.</p>
+    <p class="small hide" id="installHint"></p>
     <button class="hide" id="installBtn">Cài app vào màn hình chính</button>
     <button class="sec" id="shareApp">Chia sẻ app cho bạn bè</button>
-    <p class="small"><a href="cai-dat.html">Xem hướng dẫn cài đặt từng bước</a></p>
+    <a class="small" href="cai-dat.html">Hướng dẫn cài đặt</a>
     <p class="msg hide" id="installMsg"></p>
   </div>
   <div class="card">
@@ -157,22 +146,22 @@ nav .cnt{background:#d1242f;color:#fff;border-radius:99px;font-size:.7em;padding
 <section id="tab-alerts" class="hide">
   <div class="card">
     <div class="rowx"><b>🔔 Cảnh báo gần đây</b><button class="sec" id="alClear">🧹 Xoá danh sách</button></div>
-    <p class="small">Chỉ lưu <b class="rd">mức độ, loại nguy cơ và ngày</b>. Không lưu nội dung tin nhắn hay link. Tối đa 30 mục.</p>
     <div id="alList"></div>
   </div>
   <div class="card" id="alShareCard">
-    <div class="rowx"><b>🏫 Gửi thống kê về trường</b><span class="pill off" id="alShPill">Đang tắt</span></div>
-    <p class="small">Gửi <b>một gói ẩn danh mỗi ngày</b>: các ô có/không (hôm nay có gặp loại nguy cơ nào), đã được trộn nhiễu ngẫu nhiên. <b class="rd">Không gửi</b> nội dung tin nhắn, link, tên hay mã máy. Nhà trường chỉ xem số liệu tổng của cả trường.</p>
-    <label class="small hide" id="alConsentRow"><input type="checkbox" id="alParental"> Mình từ 16 tuổi trở lên hoặc đã được cha mẹ đồng ý, và tự nguyện tham gia.</label>
-    <button class="full" id="alSend">🚀 Gửi thống kê về trường</button>
-    <button class="sec hide" id="alPrev">👁️ Xem gói sẽ gửi</button>
-    <p class="small" id="alShHint"></p>
+    <div class="rowx"><b>🏫 Thống kê ẩn danh cho trường</b><span class="pill off" id="alShPill">Đang tắt</span></div>
+    <div class="seg" id="modeSeg"><button data-m="tat">Tắt</button><button data-m="an_danh">Ẩn danh</button></div>
+    <label class="small hide" id="alConsentRow"><input type="checkbox" id="alParental"> Mình từ 16 tuổi trở lên hoặc đã được cha mẹ đồng ý.</label>
+    <button class="full hide" id="alSend">🚀 Gửi thống kê về trường</button>
+    <p class="small hide" id="alShHint"></p>
+    <details class="small" id="alWhat"><summary>Gửi những gì?</summary>
+      <p>Mỗi ngày tối đa một gói có/không theo loại nguy cơ, đã trộn nhiễu ngẫu nhiên. Không có nội dung tin nhắn, link, tên hay mã máy.</p>
+      <button class="sec hide" id="alPrev">👁️ Xem gói sẽ gửi</button></details>
     <p id="alShMsg" class="msg hide"></p>
     <pre id="alShOut" class="hide"></pre>
   </div>
   <div class="card">
     <div class="rowx"><b>📲 Thông báo trên màn hình</b><span class="pill off" id="ntPill">Đang tắt</span></div>
-    <p class="small">Khi phát hiện nguy cơ, máy hiện thông báo (pop-up) ở thanh thông báo / màn hình nền. Thông báo <b class="rd">không kèm</b> nội dung tin nhắn.</p>
     <button class="full" id="ntBtn">🔔 Bật thông báo</button>
     <p class="small" id="ntHint"></p>
   </div>
@@ -189,7 +178,7 @@ nav .cnt{background:#d1242f;color:#fff;border-radius:99px;font-size:.7em;padding
     <b>🆘 Cần giúp ngay</b>
     <p>Tổng đài quốc gia bảo vệ trẻ em: <a href="tel:111"><b>111</b></a> (miễn phí, 24/7).<br>Công an khẩn cấp: <a href="tel:113"><b>113</b></a>.</p>
     <ul><li>Chụp màn hình lưu bằng chứng, không xoá tin.</li><li>Chặn và báo cáo tài khoản trên nền tảng.</li><li>Nói với thầy cô, cha mẹ hoặc phòng tư vấn của trường.</li><li>Không chuyển tiền, không gửi mã OTP, mật khẩu cho bất kỳ ai.</li></ul>
-    <p class="small">EduShield là công cụ hỗ trợ, không thay thế sự giúp đỡ của con người. <a href="chinh-sach.html" target="_blank">Chính sách quyền riêng tư</a></p>
+    <p class="small"><a href="chinh-sach.html" target="_blank">Chính sách quyền riêng tư</a></p>
   </div>
 </section>
 </main>
