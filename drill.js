@@ -319,7 +319,7 @@
       const last = st.history.slice(-5).reverse().map((h) => `<li>${new Date(h.t).toLocaleDateString("vi-VN")} · ${esc(GROUPS[h.g])}: <b>${h.score}</b> điểm</li>`).join("");
       view(`<div class="card hero"><div class="lbl">Chỉ số miễn dịch số</div><div class="big">${d.value}<small>/100</small></div>
           <div class="lv">${esc(d.level)} · đã luyện ${d.tried}/${Object.keys(GROUPS).length} nhóm kỹ năng</div>${spark(st.history)}</div>
-        <div class="card"><b>🎯 Thực chiến giả lập</b><p class="small">Giống diễn tập phòng cháy: thỉnh thoảng EduShield gửi một tin nhắn <b>giả định</b> để bạn luyện phản xạ. Tin luôn đến từ EduShield, mọi tên, số, link đều giả, điểm chỉ lưu trên máy này.</p>
+        <div class="card"><b>🎯 Thực chiến giả lập</b><p class="small">Chào bạn! Thỉnh thoảng EduShield gửi một tin nhắn <b>giả định</b> để bạn luyện phản xạ. Tin luôn đến từ EduShield, mọi tên, số, link đều giả, điểm chỉ lưu trên máy này.</p>
           ${st.consent ? "" : `<label class="chk"><input type="checkbox" id="dConsent"> Mình hiểu và muốn thử. Tin diễn tập có thể đến bất ngờ trong khung giờ mình chọn.</label>`}
           <div class="row"><label>Tần suất <select id="dFreq"><option value="tat">Tắt (chỉ khi mình bấm)</option><option value="tuan">Khoảng 1 lần/tuần</option><option value="thuong">2–3 lần/tuần</option></select></label>
           <label>Khung giờ <select id="dWin"><option value="17-21">17h–21h</option><option value="12-14">12h–14h</option><option value="19-22">19h–22h</option></select></label></div>
