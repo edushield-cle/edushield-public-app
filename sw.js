@@ -1,4 +1,4 @@
-const V = "edushield-m21";
+const V = "edushield-m22";
 const FILES = ["./", "index.html", "app.js", "config.js", "model.js", "blocklist.js", "detector.js", "sha256.js", "chinh-sach.html", "cai-dat.html", "cai-dat.js", "deco.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "drill.html", "drill.js", "drill.css", "drill-page.js", "ocr.js"];
 // cache: "reload": khi cài phiên bản mới, luôn tải tệp MỚI từ máy chủ, không lấy bản cũ trong bộ nhớ đệm HTTP của trình duyệt
 // (GitHub Pages cho trình duyệt giữ tệp 10 phút; trước đây bản mới có thể giữ mãi config.js cũ)
